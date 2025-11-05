@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sürpriz</title>
+  <style>
+    :root{
+      --bg:#FAF7F2; /* krem */
+      --accent:#3B6B5A; /* sakin yeşil */
+      --text:#222;
+      --card:#ffffff;
+      --radius:16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text)}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:520px;background:var(--card);border-radius:var(--radius);box-shadow:0 6px 18px rgba(10,10,10,0.06);padding:28px;box-sizing:border-box}
+    .step{display:none;flex-direction:column;align-items:center;text-align:center;gap:18px}
+    .step.active{display:flex}
+    h1{margin:0;font-size:20px;font-weight:600}
+    p{margin:0;font-size:16px;line-height:1.45;color:var(--text)}
+    .btn{margin-top:6px;padding:10px 18px;border-radius:12px;background:var(--accent);color:white;border:0;font-size:16px;cursor:pointer}
+    .small{font-size:14px;color:#666}
+    .progress{height:6px;background:#eee;border-radius:999px;overflow:hidden;margin-top:12px}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#5FA07F);transition:width 350ms ease}
+    .ring{width:160px;height:auto}
+    .fade{animation:fadeIn 400ms ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    @media (max-width:420px){.card{padding:20px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-live="polite">
+      <!-- Steps container -->
+      <div id="steps">
+        <div class="step active fade" data-step="1">
+          <h1>Hazır mısın?</h1>
+          <p class="small">Küçük bir sürpriz seni bekliyor. İleriye dokunarak ilerle.</p>
+          <button class="btn" onclick="next()">İleri →</button>
+          <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+        </div>
+
+        <div class="step fade" data-step="2">
+          <h1>Bir anı</h1>
+          <p>Seninle olduğum o ilk anı hep içimde saklıyorum. O günden beri her şey biraz daha anlamlı.</p>
+          <button class="btn" onclick="next()">İleri →</button>
+          <div class="progress" aria-hidden="true"><div class="bar" id="bar2"></div></div>
+        </div>
+
+        <div class="step fade" data-step="3">
+          <h1>Huzur</h1>
+          <p>Sen yanımdayken dünya sessizleşiyor; her şey sade ve güzel oluyor.</p>
+          <button class="btn" onclick="next()">İleri →</button>
+          <div class="progress" aria-hidden="true"><div class="bar" id="bar3"></div></div>
+        </div>
+
+        <div class="step fade" data-step="4">
+          <h1>Bir adım kaldı</h1>
+          <p>Derin bir nefes al. Son adımda seni bekleyen bir şey var.</p>
+          <button class="btn" onclick="next()">İleri →</button>
+          <div class="progress" aria-hidden="true"><div class="bar" id="bar4"></div></div>
+        </div>
+
+        <div class="step fade" data-step="5">
+          <h1>...</h1>
+          <p style="font-weight:600;white-space:pre-line">Seni olduğun hâlinle sevdim.
+Sen yanımdayken her şey sessizce güzelleşiyor.
+Benimle evlenir misin?</p>
+          <!-- gerçekçi tek taş yüzük görseli -->
+          <div class="ring" aria-hidden="true">
+            <img src="A_digital_image_features_a_solitaire_engagement_ri.png" alt="tek taş yüzük" style="width:160px;height:auto;border:none;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,0.08)"/>
+          </div>
+          <p class="small">(Lütfen çevreye bak — küçük bir sürpriz de olabilir.)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const steps = Array.from(document.querySelectorAll('.step'));
+    let idx = 0;
+    function show(i){
+      steps.forEach((s,si)=>{
+        s.classList.toggle('active', si===i);
+      });
+      updateProgress(i+1);
+      const active = steps[i];
+      const btn = active.querySelector('.btn');
+      if(btn){ setTimeout(()=>btn.focus(),120); }
+    }
+    function next(){
+      if(idx < steps.length -1){ idx++; show(idx); }
+    }
+    function updateProgress(n){
+      const pct = (n/steps.length)*100;
+      document.querySelectorAll('.bar').forEach(bar=>bar.style.width=pct+'%');
+    }
+    let touchStartX = null;
+    document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; });
+    document.addEventListener('touchend', e => {
+      if(touchStartX === null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if(Math.abs(dx) > 40){ if(dx < 0) next(); }
+      touchStartX = null;
+    });
+    document.addEventListener('gesturestart', e=>e.preventDefault());
+    show(0);
+  </script>
+</body>
+</html>
